@@ -35,7 +35,7 @@ local CFG = {
 }
 
 -- Titles. Matched on the exact Roblox USERNAME (not display name) so nobody can fake them.
-local OWNERS = { "supermonkxscripts", "thewhiteauth0r", "thewhitem0nk", "thewhitemonk" }
+local OWNERS = { "supermonkxscripts", "ZMOWNER_ZENEX", "thewhitem0nk", "thewhitemonk" }
 local ADMINS = { "theredauth0r" }   -- lowercase usernames that get the ADMIN title
 
 ----------------------------------------------------------------- state / cleanup
