@@ -22,7 +22,7 @@ local PG = LP:WaitForChild("PlayerGui")
 local Camera = workspace.CurrentCamera
 
 local CFG = {
-    Name = "ZM HUB", Tag = "ZERO MERCY", Edition = "SHADOW", Version = "v4.5",
+    Name = "ZM HUB", Tag = "ZERO MERCY", Edition = "SHADOW", Version = "v4.9",
     Discord = "https://discord.gg/gZGJFyWUU",
     Folder = "ZMHUB",
     -- chat relay (ntfy compatible). Change Room if you want a private crew channel.
@@ -189,13 +189,15 @@ local function themedText(o) onTheme(function() o.TextColor3 = ACC.a end) end
 local function button(parent, str, size, pos, cb, solid)
     local b = new("TextButton", {
         Text = str, Size = size, Position = pos or UDim2.new(), AutoButtonColor = false, Font = F.bold, TextSize = 12,
-        BackgroundColor3 = solid and Color3.new(1, 1, 1) or C.bg3, BackgroundTransparency = solid and 0 or 0.35, TextColor3 = solid and C.bg0 or C.text, BorderSizePixel = 0,
+        BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = solid and 0 or 0.8, TextColor3 = solid and C.bg0 or C.text, BorderSizePixel = 0,
     }, parent)
-    corner(b, 10)
-    if solid then accentFill(b) else stroke(b, Color3.new(1, 1, 1), 1, 0.85) end
+    corner(b, 14)
+    local rs = stroke(b, Color3.new(1, 1, 1), 1.2, 0)
+    new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.4, 0.78), NumberSequenceKeypoint.new(0.75, 0.82), NumberSequenceKeypoint.new(1, 0.45) }) }, rs)
+    if solid then accentFill(b) else new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(190, 176, 235), Color3.fromRGB(110, 92, 170)), Rotation = 90 }, b) end
     b.Activated:Connect(function()
         ZM.click()
-        tw(b, 0.08, { Size = size - UDim2.fromOffset(4, 2) }); task.delay(0.09, function() if b.Parent then tw(b, 0.12, { Size = size }) end end)
+        tw(b, 0.09, { Size = size - UDim2.fromOffset(6, 3) }); task.delay(0.1, function() if b.Parent then tw(b, 0.28, { Size = size }, Enum.EasingStyle.Back) end end)
         if cb then pcall(cb) end
     end)
     return b
@@ -206,13 +208,13 @@ local function toggle(parent, title, desc, default, cb)
     local row = frame(parent, UDim2.new(1, 0, 0, desc and 46 or 38), nil, C.bg2, flat and 1 or nil); corner(row, 10)
     text(row, title, 13, C.text, F.bold, nil, UDim2.new(1, -70, 0, 16), UDim2.fromOffset(12, desc and 6 or 11))
     if desc then text(row, desc, 10, C.dim, F.reg, nil, UDim2.new(1, -70, 0, 14), UDim2.fromOffset(12, 24)) end
-    local pill = frame(row, UDim2.fromOffset(42, 22), UDim2.new(1, -54, 0.5, -11), C.bg3); round(pill)
-    local knob = frame(pill, UDim2.fromOffset(16, 16), UDim2.fromOffset(3, 3), C.dim); round(knob)
+    local pill = frame(row, UDim2.fromOffset(50, 28), UDim2.new(1, -62, 0.5, -14), C.bg3); round(pill)
+    local knob = frame(pill, UDim2.fromOffset(24, 24), UDim2.fromOffset(2, 2), C.dim); round(knob); stroke(knob, Color3.new(0, 0, 0), 1, 0.8)
     local on = default and true or false
     local function set(v, silent)
         on = v and true or false
-        tw(knob, 0.15, { Position = on and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3), BackgroundColor3 = on and Color3.new(1, 1, 1) or C.dim })
-        tw(pill, 0.15, { BackgroundColor3 = on and ACC.a or C.bg3 })
+        tw(knob, 0.28, { Position = on and UDim2.fromOffset(24, 2) or UDim2.fromOffset(2, 2), BackgroundColor3 = on and Color3.new(1, 1, 1) or Color3.fromRGB(226, 220, 240) }, Enum.EasingStyle.Back)
+        tw(pill, 0.22, { BackgroundColor3 = on and ACC.a or C.bg3 })
         if not silent and cb then pcall(cb, on) end
     end
     onTheme(function() if on then pill.BackgroundColor3 = ACC.a end end)
@@ -352,8 +354,13 @@ local function glass(o, tr, r, noise)
     o.BackgroundTransparency = base or ZM.Settings.glass
     if not base then ZM.glassList[#ZM.glassList + 1] = o end
     new("UICorner", { CornerRadius = UDim.new(0, r or 20) }, o)
-    new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.1, Transparency = 0.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
-    new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(78, 54, 122), Color3.fromRGB(12, 8, 26)), Rotation = 90 }, o)
+    local st = new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.3, Transparency = 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+    new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.4, 0.78), NumberSequenceKeypoint.new(0.75, 0.82), NumberSequenceKeypoint.new(1, 0.45) }) }, st)
+    local gg = new("UIGradient", { Rotation = 90 }, o)
+    onTheme(function()   -- glass tint follows the theme colour
+        local a, k, w = ACC.a, Color3.new(0, 0, 0), Color3.new(1, 1, 1)
+        gg.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, a:Lerp(w, 0.3):Lerp(k, 0.22)), ColorSequenceKeypoint.new(0.3, a:Lerp(k, 0.6)), ColorSequenceKeypoint.new(1, a:Lerp(k, 0.9)) })
+    end)
     if noise then
         local n = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(128, 128), ImageTransparency = 0.93, ZIndex = 0 }, o)
         new("UICorner", { CornerRadius = UDim.new(0, r or 20) }, n)
@@ -659,11 +666,13 @@ local function IntroBody(done)
         Size = UDim2.fromOffset(620, 22), Position = UDim2.fromOffset(cx, cy + E * 0.5 + S * (isZM and 0.108 or 0.078)), ZIndex = 7, MaxVisibleGraphemes = 0, TextStrokeTransparency = 0.7 }, stage)
     spawn(function() local n = utf8.len(wel.Text) or 20; for i = 1, n do wel.MaxVisibleGraphemes = i; task.wait(0.03) end end)
     local prompt = new("TextLabel", { Text = "T A P   A N Y W H E R E", Font = F.bold, TextSize = 16, TextColor3 = WHITE, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
-        Size = UDim2.fromOffset(400, 22), Position = UDim2.fromOffset(cx, cy + E * 0.5 + S * 0.14), ZIndex = 7, TextTransparency = 1 }, stage)
+        Size = UDim2.fromOffset(330, 42), Position = UDim2.fromOffset(cx, cy + E * 0.5 + S * 0.14), ZIndex = 7, TextTransparency = 1, BackgroundColor3 = WHITE, BackgroundTransparency = 0.86 }, stage)
+    corner(prompt, 21); local promptS = stroke(prompt, WHITE, 1.3, 0.2)
+    new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 0.4) }) }, promptS)
     local promptOn = true
     addUp(function(dt, t) if promptOn then prompt.TextTransparency = 0.15 + (math.sin(t * 4) + 1) * 0.28 else return true end end)
     waitTap(idle)
-    promptOn = false; tw(prompt, 0.25, { TextTransparency = 1 }); tw(tag, 0.25, { TextTransparency = 1 })
+    promptOn = false; tw(prompt, 0.25, { TextTransparency = 1, BackgroundTransparency = 1 }); tw(promptS, 0.25, { Transparency = 1 }); tw(tag, 0.25, { TextTransparency = 1 })
   end)
 
     ---- 3. BLOOD RAIN: drops splatter the glass, a curtain of blood floods the screen ---------------------
@@ -790,7 +799,8 @@ local function IntroBody(done)
     end)
     task.wait(0.5)
     prompt2 = new("TextLabel", { Text = "T A P   T O   B R E A K", Font = F.bold, TextSize = 17, TextColor3 = WHITE, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
-        Size = UDim2.fromOffset(420, 22), Position = UDim2.fromOffset(cx, cy + S * 0.36), ZIndex = 45, TextTransparency = 1, TextStrokeTransparency = 0.5 }, stage)
+        Size = UDim2.fromOffset(340, 44), Position = UDim2.fromOffset(cx, cy + S * 0.36), ZIndex = 45, TextTransparency = 1, TextStrokeTransparency = 0.5, BackgroundColor3 = WHITE, BackgroundTransparency = 0.86 }, stage)
+    corner(prompt2, 22); local p2s = stroke(prompt2, WHITE, 1.3, 0.2)
     addUp(function(dt, t) if prompt2.Parent then prompt2.TextTransparency = 0.1 + (math.sin(t * 5) + 1) * 0.3 else return true end end)
     P = waitTap(idle)
   end)
@@ -973,9 +983,16 @@ local function buildTag(plr, char, role)    -- exact MONKz HUB winged-swirl titl
     a.spin = mk("ImageLabel", { BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit, ImageColor3 = col, AnchorPoint = half, Image = "rbxassetid://9563796105", Size = UDim2.fromScale(1.25, 1.25), BackgroundTransparency = 1, Position = UDim2.fromScale(0.5, 0.5) }, infoF)
     mk("ImageLabel", { ZIndex = 2, BorderSizePixel = 0, ImageColor3 = col, ResampleMode = Enum.ResamplerMode.Pixelated, AnchorPoint = half, Image = "rbxassetid://108982568848492", Size = UDim2.fromScale(2, 1.4), BackgroundTransparency = 1, Position = UDim2.fromScale(0.5, 0.5) }, infoF)
 
-    ZM.Titles.tags[plr] = { bb }
+    local att = mk("Attachment", { Name = "ZM_TitleFX", Position = Vector3.new(0, 4.6, 0) }, root)
+    pcall(function()
+        mk("ParticleEmitter", { Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 14, Lifetime = NumberRange.new(1.2, 2.2), Speed = NumberRange.new(0.5, 2.2), SpreadAngle = Vector2.new(180, 180),
+            LightEmission = 1, Color = ColorSequence.new(info.colors[1], info.colors[2]), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 0) }),
+            Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.2), NumberSequenceKeypoint.new(1, 1) }), Rotation = NumberRange.new(0, 360) }, att)
+    end)
+    ZM.Titles.tags[plr] = { bb, att }
     ZM.Titles.anims[plr] = function()
         local t = os.clock() * 60
+        local pu = 1 + 0.03 * math.sin(t / 14); bb.Size = UDim2.new(8.75 * pu, 0, 8.75 * pu, 0)
         local s, c = math.sin(t / 20), math.cos(t / 20)
         a.left.Rotation = 180 - 10 * s
         a.right.Rotation = 10 * s
@@ -988,20 +1005,70 @@ local function buildTag(plr, char, role)    -- exact MONKz HUB winged-swirl titl
     end
 end
 
+
+local CHROME_M = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(250, 244, 255)), ColorSequenceKeypoint.new(0.25, Color3.fromRGB(118, 70, 200)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 120, 230)), ColorSequenceKeypoint.new(0.75, Color3.fromRGB(88, 52, 170)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(250, 244, 255)),
+})
+local function isMember(plr)
+    if roleOf(plr) then return false end
+    if plr == LP then return true end
+    local t = ZM.Chat and ZM.Chat.crew and ZM.Chat.crew[plr.Name]
+    return t and (os.time() - t) < 900 or false
+end
+ZM.isMember = isMember
+local function buildMember(plr, char)     -- glass pill title for regular ZM HUB users
+    clearTag(plr)
+    local root = char:WaitForChild("HumanoidRootPart", 10); if not root then return end
+    local function mk(class, props, parent)
+        local o = Instance.new(class); for k, v in pairs(props) do o[k] = v end; o.Parent = parent; return o
+    end
+    local half = Vector2.new(0.5, 0.5)
+    local bb = mk("BillboardGui", { Name = "ZM_Title", Adornee = root, AlwaysOnTop = true, StudsOffsetWorldSpace = Vector3.new(0, 4.9, 0), Size = UDim2.fromScale(7.4, 2.1), ResetOnSpawn = false, MaxDistance = 220 }, root)
+    local pill = mk("Frame", { AnchorPoint = half, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.72, 0.86), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.28, BorderSizePixel = 0 }, bb)
+    mk("UICorner", { CornerRadius = UDim.new(0.5, 0) }, pill)
+    mk("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(84, 50, 150), Color3.fromRGB(14, 9, 30)), Rotation = 90 }, pill)
+    local st = mk("UIStroke", { Thickness = 2.2, Color = Color3.new(1, 1, 1), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, pill)
+    local sg = mk("UIGradient", { Color = CHROME_M }, st)
+    local shine = mk("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.82, BorderSizePixel = 0, Size = UDim2.fromScale(1, 0.46), ZIndex = 2 }, pill)
+    mk("UICorner", { CornerRadius = UDim.new(0.5, 0) }, shine)
+    mk("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.2, 1) }, shine)
+    local function sw(x)
+        return mk("ImageLabel", { ZIndex = 4, AnchorPoint = half, Position = UDim2.fromScale(x, 0.5), Size = UDim2.fromScale(0.3, 1.0), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1, Image = "rbxassetid://12363692920", ImageColor3 = Color3.fromRGB(236, 190, 255) }, bb)
+    end
+    local sl, sr = sw(0.1), sw(0.9)
+    local ttl = mk("TextLabel", { ZIndex = 5, Text = "ZM MEMBER", TextScaled = true, BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = half, Size = UDim2.fromScale(0.8, 0.5), Position = UDim2.fromScale(0.5, 0.34) }, pill)
+    pcall(function() ttl.FontFace = Font.new("rbxasset://fonts/families/Sarpanch.json", Enum.FontWeight.Bold) end)
+    local tg = mk("UIGradient", { Color = CHROME_M }, ttl)
+    mk("UIStroke", { Thickness = 1.2, Color = Color3.fromRGB(40, 12, 90) }, ttl)
+    local secs = (plr == LP) and (ZM.Settings.usage or 0) or ((ZM.Chat and ZM.Chat.use and ZM.Chat.use[plr.Name]) or 0)
+    local lvl, lcol = "BRONZE", Color3.fromRGB(240, 160, 110)
+    if secs >= 180000 then lvl, lcol = "DIAMOND", Color3.fromRGB(120, 235, 255) elseif secs >= 36000 then lvl, lcol = "GOLD", Color3.fromRGB(255, 214, 90) elseif secs >= 3600 then lvl, lcol = "SILVER", Color3.fromRGB(220, 226, 245) end
+    local sub = mk("TextLabel", { ZIndex = 5, Text = lvl .. "  \u{2022}  ZERO MERCY", TextScaled = true, BackgroundTransparency = 1, TextColor3 = lcol, AnchorPoint = half, Size = UDim2.fromScale(0.7, 0.22), Position = UDim2.fromScale(0.5, 0.74), TextTransparency = 0.1 }, pill)
+    pcall(function() sub.FontFace = Font.new("rbxasset://fonts/families/Sarpanch.json") end)
+    ZM.Titles.tags[plr] = { bb }
+    ZM.Titles.anims[plr] = function()
+        local t = os.clock() * 60
+        sg.Rotation = t / 1.5; tg.Rotation = -t / 2
+        sl.Rotation = -t; sr.Rotation = t
+    end
+end
 local function safeBuild(plr, ch, role)
-    local ok, err = pcall(buildTag, plr, ch, role)
+    local ok, err = pcall(role == "member" and buildMember or buildTag, plr, ch, role)
     if not ok then warn("[ZM HUB] title: " .. tostring(err)) end
 end
 function ZM.Titles.watch(plr)
-    local role = roleOf(plr); if not role then return end
+    local role = roleOf(plr) or (isMember(plr) and "member"); if not role then return end
     local function onChar(ch) task.spawn(safeBuild, plr, ch, role) end
     if plr.Character then onChar(plr.Character) end
     bind(plr.CharacterAdded, onChar)
 end
 function ZM.Titles.scan()   -- rebuilds any staff tag that went missing (character reset, game cleanup ...)
     for _, p in ipairs(Players:GetPlayers()) do
-        local role = roleOf(p)
+        local role = roleOf(p) or (isMember(p) and "member" or nil)
         local ch = p.Character
+        if not role and ZM.Titles.tags[p] and p ~= LP then clearTag(p) end
         if role and ch and ch:FindFirstChild("Head") then
             local t = ZM.Titles.tags[p]
             local ok = t and t[1] and t[1].Parent and t[1]:IsDescendantOf(workspace)
@@ -1141,7 +1208,9 @@ function ZM.Ship.build()
         frameP.CFrame = part.CFrame * CFrame.new(0, 0, 0.45); frameP.Parent = model; neonCycle(frameP, 1)
         P(V3(1.2, 3, 1.2), CF(x, 2, -14.2), DARK, Enum.Material.Metal, nil, false)
         local sg = new("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0 }, part)
-        local bgf = new("Frame", { BackgroundColor3 = Color3.fromRGB(6, 8, 18), Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0 }, sg)
+        local bgf = new("Frame", { BackgroundColor3 = Color3.fromRGB(40, 30, 78), BackgroundTransparency = 0.18, Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, ClipsDescendants = true }, sg)
+        new("UICorner", { CornerRadius = UDim.new(0, 36) }, bgf); new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 4, Transparency = 0.45 }, bgf)
+        new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(176, 156, 236), Color3.fromRGB(26, 16, 54)), Rotation = 90 }, bgf)
         local nb = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ImageTransparency = 0.55, ScaleType = Enum.ScaleType.Crop }, bgf); Assets.apply(nb, "Image", "nebula_c")
         new("TextLabel", { Text = label, Font = F.head, TextSize = 24, TextColor3 = GOLD, BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 34), Position = UDim2.fromOffset(10, 6), TextXAlignment = Enum.TextXAlignment.Left }, bgf)
         local feed = new("TextLabel", { Text = "Waiting for crew ...", Font = F.med, TextSize = 21, TextColor3 = C.text, BackgroundTransparency = 1, Size = UDim2.new(1, -20, 1, -48), Position = UDim2.fromOffset(10, 42), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true }, bgf)
@@ -1184,6 +1253,7 @@ function ZM.Ship.build()
     local ab2 = new("BillboardGui", { Size = UDim2.new(70, 0, 40, 0), AlwaysOnTop = false, LightInfluence = 0, MaxDistance = 900 }, aura2)
     local ai2 = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ImageTransparency = 0.6 }, ab2); Assets.apply(ai2, "Image", "glow_white"); ai2.ImageColor3 = GOLD
     new("PointLight", { Color = Color3.fromRGB(226, 176, 255), Range = 70, Brightness = 1.1 }, deck)
+    if ZM.Ship.extras then local okx, ex = pcall(ZM.Ship.extras, model, O, P, neonCycle, HULL, DARK, GOLD, ICE); if not okx then warn("[ZM HUB] ship extras: " .. tostring(ex)) end end
 
     -- invisible safety floor far below (nobody can fall out of the sky)
     P(V3(560, 1, 560), CF(0, -44, 10), DARK, Enum.Material.Metal, nil, true, 1)
@@ -1212,7 +1282,9 @@ function ZM.Ship.build()
         local fr = Instance.new("Part"); fr.Anchored = true; fr.CanCollide = false; fr.Size = V3(35, 20, 0.4); fr.Material = Enum.Material.Neon; fr.Color = GOLD; fr.Transparency = 0.35
         fr.CFrame = scr.CFrame * CFrame.new(0, 0, 0.4); fr.Parent = model; neonCycle(fr, 1)
         local sg = new("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 32, LightInfluence = 0 }, scr)
-        local bgf = new("Frame", { BackgroundColor3 = Color3.fromRGB(8, 5, 18), Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0 }, sg)
+        local bgf = new("Frame", { BackgroundColor3 = Color3.fromRGB(40, 30, 78), BackgroundTransparency = 0.2, Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, ClipsDescendants = true }, sg)
+        new("UICorner", { CornerRadius = UDim.new(0, 60) }, bgf); new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 5, Transparency = 0.45 }, bgf)
+        new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(176, 156, 236), Color3.fromRGB(22, 14, 46)), Rotation = 90 }, bgf)
         local nb = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ImageTransparency = 0.6, ScaleType = Enum.ScaleType.Crop }, bgf); Assets.apply(nb, "Image", "nebula_v")
         local lg = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(120, 98), Position = UDim2.fromOffset(18, 14), ScaleType = Enum.ScaleType.Fit }, bgf); Assets.apply(lg, "Image", "logo")
         new("TextLabel", { Text = "CREW MANIFEST", Font = F.head, TextSize = 56, TextColor3 = GOLD, BackgroundTransparency = 1, Size = UDim2.new(1, -160, 0, 60), Position = UDim2.fromOffset(150, 14), TextXAlignment = Enum.TextXAlignment.Left }, bgf)
@@ -1247,8 +1319,8 @@ function ZM.Ship.callMeeting()
 end
 function ZM.Ship.invite(name)
     pcall(function() if ZM.Ship.inv then ZM.Ship.inv:Destroy() end end)
-    local f = new("Frame", { Size = UDim2.fromOffset(340, 92), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -110), BackgroundColor3 = Color3.fromRGB(14, 10, 26), BorderSizePixel = 0, ZIndex = 70 }, Root)
-    corner(f, 12); stroke(f, ACC.a, 1.6, 0.05); ZM.Ship.inv = f
+    local f = new("Frame", { Size = UDim2.fromOffset(340, 92), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -110), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 70 }, Root)
+    glass(f, 0.25, 24, false); ZM.Ship.inv = f
     text(f, "MEETING CALL", 13, C.text, F.black, nil, UDim2.new(1, -24, 0, 16), UDim2.fromOffset(14, 8)).ZIndex = 71
     local tl = text(f, name .. " is calling the crew to the Shadow Cruiser", 11, C.dim, F.med, nil, UDim2.new(1, -24, 0, 14), UDim2.fromOffset(14, 26)); tl.ZIndex = 71
     local j = button(f, "JOIN", UDim2.fromOffset(150, 30), UDim2.fromOffset(14, 52), function() f:Destroy(); ZM.Ship.board() end, true); j.ZIndex = 71
@@ -1302,6 +1374,7 @@ bind(RunService.Heartbeat, function()
     for _, sp in ipairs(s.spin) do
         if sp.p.Parent then sp.p.CFrame = s.origin * CFrame.new(0, sp.y + (sp.z == -6 and math.sin(t * 1.4) * 0.5 or 0), sp.z) * CFrame.Angles(0, t * sp.sp, sp.tilt) end
     end
+    if s.anim then for _, fn in ipairs(s.anim) do pcall(fn, t) end end
     for _, f in ipairs(s.flick) do
         if f.p.Parent then
             local len = 12 + math.random() * 8
@@ -1309,6 +1382,132 @@ bind(RunService.Heartbeat, function()
         end
     end
 end)
+
+----------------------------------------------------------------- SHIP EXTRAS: meeting table + seats, lounge seats, captain chair, holo globe, boost pads, meeting mode chip
+function ZM.Ship.extras(model, O, P, neonCycle, HULL, DARK, GOLD, ICE)
+    local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
+    local S = ZM.Ship
+    S.anim = {}
+    local seatsMeet = {}
+    local function seat(cfLocal, size, col, tag)
+        local s = Instance.new("Seat")
+        s.Anchored = true; s.CanCollide = true; s.CanTouch = true; s.Size = size; s.Color = col; s.Material = Enum.Material.SmoothPlastic
+        s.TopSurface = Enum.SurfaceType.Smooth; s.BottomSurface = Enum.SurfaceType.Smooth; s.CastShadow = false
+        s.CFrame = cfLocal; s.Parent = model
+        return s
+    end
+    local function chair(pos, lookAtPos, col)      -- sofa-style seat with back + neon underglow, faces lookAtPos
+        local cf = CFrame.lookAt(pos, lookAtPos)
+        local st = seat(cf, V3(3.2, 0.9, 3.2), col or Color3.fromRGB(52, 36, 96))
+        local back = P(V3(3.2, 3, 0.6), cf * CF(0, 1.6, 1.6), col or Color3.fromRGB(52, 36, 96), Enum.Material.SmoothPlastic, nil, false)
+        back.CFrame = st.CFrame * CF(0, 1.6, 1.6)
+        local glow = P(V3(3.6, 0.25, 3.6), cf * CF(0, -0.55, 0), ICE, Enum.Material.Neon, nil, false); glow.CFrame = st.CFrame * CF(0, -0.55, 0); neonCycle(glow, 2)
+        return st
+    end
+    -- ===== meeting table (glass, neon rim, holo emblem, live crew counter)
+    local TC = V3(0, 0, 4)
+    local col = P(V3(2.6, 3, 3), CF(0, 2.5, 4) * ANG(0, 0, math.pi / 2), DARK, Enum.Material.Metal, Enum.PartType.Cylinder, true)
+    P(V3(0.7, 15, 15), CF(0, 4.0, 4) * ANG(0, 0, math.pi / 2), DARK, Enum.Material.Glass, Enum.PartType.Cylinder, true, 0.35)
+    local rim = P(V3(0.35, 15.6, 15.6), CF(0, 4.15, 4) * ANG(0, 0, math.pi / 2), GOLD, Enum.Material.Neon, Enum.PartType.Cylinder, false, 0.1); neonCycle(rim, 1)
+    local rim2 = P(V3(0.3, 9, 9), CF(0, 4.38, 4) * ANG(0, 0, math.pi / 2), ICE, Enum.Material.Neon, Enum.PartType.Cylinder, false, 0.35); neonCycle(rim2, 2)
+    local top = P(V3(11, 0.1, 11), CF(0, 4.42, 4), DARK, Enum.Material.SmoothPlastic, nil, false, 1)
+    local tg = new("SurfaceGui", { Face = Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0 }, top)
+    new("TextLabel", { Text = "ZM  MEETING  TABLE", Font = F.head, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, TextTransparency = 0.25, Size = UDim2.new(0.7, 0, 0.08, 0), Position = UDim2.fromScale(0.15, 0.88) }, tg)
+    -- hologram emblem + crew counter above the table
+    local holo = P(V3(1, 1, 1), CF(0, 9.5, 4), DARK, Enum.Material.SmoothPlastic, nil, false, 1)
+    local hb = new("BillboardGui", { Size = UDim2.new(9, 0, 9, 0), AlwaysOnTop = false, LightInfluence = 0, MaxDistance = 260 }, holo)
+    local hi = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(0.8, 0, 0.8, 0), Position = UDim2.fromScale(0.1, 0.1), ImageColor3 = Color3.fromRGB(240, 210, 255), ImageTransparency = 0.12 }, hb); Assets.apply(hi, "Image", "emblem")
+    local hg = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ImageColor3 = ICE, ImageTransparency = 0.6, ZIndex = 0 }, hb); Assets.apply(hg, "Image", "glow_white")
+    local cnt = P(V3(1, 1, 1), CF(0, 14.2, 4), DARK, Enum.Material.SmoothPlastic, nil, false, 1)
+    local cb = new("BillboardGui", { Size = UDim2.new(12, 0, 1.6, 0), AlwaysOnTop = false, LightInfluence = 0, MaxDistance = 200 }, cnt)
+    local ct = new("TextLabel", { Text = "0 CREW ABOARD", Font = F.black, TextScaled = true, TextColor3 = Color3.fromRGB(255, 160, 236), BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), TextStrokeTransparency = 0.4 }, cb)
+    new("PointLight", { Color = ICE, Range = 24, Brightness = 1.6 }, holo)
+    -- 8 meeting seats around the table
+    local nSeat = 8
+    for k = 0, nSeat - 1 do
+        local a = k / nSeat * math.pi * 2
+        local pos = O:PointToWorldSpace(V3(math.cos(a) * 10.2, 1.5, 4 + math.sin(a) * 10.2))
+        local st = chair(pos, O:PointToWorldSpace(V3(0, 1.5, 4)))
+        seatsMeet[#seatsMeet + 1] = st
+    end
+    -- ===== lounge seats on the benches (6)
+    for _, s in ipairs({ -1, 1 }) do
+        for k = 0, 2 do
+            local z = 20 + k * 11
+            local lp = seat(CF(s * 14.5, 2.5, z) * CFrame.lookAt(V3(), V3(-s, 0, 0)), V3(3.4, 0.4, 7), Color3.new(1, 1, 1))
+            lp.Transparency = 1; lp.CFrame = CFrame.lookAt(O:PointToWorldSpace(V3(s * 14.5, 2.55, z)), O:PointToWorldSpace(V3(0, 2.55, z)))
+        end
+    end
+    -- ===== captain's chair + holo globe on the bridge
+    chair(O:PointToWorldSpace(V3(0, 1.5, -24)), O:PointToWorldSpace(V3(0, 1.5, -60)), Color3.fromRGB(70, 40, 130))
+    local globe = P(V3(5, 5, 5), CF(0, 8, -36), ICE, Enum.Material.Neon, Enum.PartType.Ball, false, 0.72)
+    local rings = {}
+    for i = 1, 3 do
+        local r = P(V3(0.15, 7 + i * 0.8, 7 + i * 0.8), CF(0, 8, -36), GOLD, Enum.Material.Neon, Enum.PartType.Cylinder, false, 0.3); rings[i] = r
+    end
+    new("PointLight", { Color = ICE, Range = 26, Brightness = 1.8 }, globe)
+    local gl = P(V3(1, 1, 1), CF(0, 12.8, -36), DARK, Enum.Material.SmoothPlastic, nil, false, 1)
+    local gb = new("BillboardGui", { Size = UDim2.new(11, 0, 1.4, 0), AlwaysOnTop = false, LightInfluence = 0, MaxDistance = 200 }, gl)
+    new("TextLabel", { Text = "SHADOW CRUISER  -  BRIDGE", Font = F.head, TextScaled = true, TextColor3 = Color3.fromRGB(230, 210, 255), BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0) }, gb)
+    -- ===== boost pads (rear): launch yourself up, then glide back down
+    for _, x in ipairs({ -9, 9 }) do
+        local pad = P(V3(6, 0.4, 6), CF(x, 1.2, 50), ICE, Enum.Material.Neon, nil, false); neonCycle(pad, 2); pad.CanTouch = true
+        local pg = new("SurfaceGui", { Face = Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 30, LightInfluence = 0 }, pad)
+        new("TextLabel", { Text = "BOOST", Font = F.black, TextScaled = true, TextColor3 = Color3.fromRGB(20, 8, 40), BackgroundTransparency = 1, Size = UDim2.new(0.8, 0, 0.3, 0), Position = UDim2.fromScale(0.1, 0.35) }, pg)
+        local last = 0
+        pad.Touched:Connect(function(h)
+            local ch = LP.Character
+            if ch and h and h:IsDescendantOf(ch) and os.clock() - last > 1.4 then
+                last = os.clock()
+                local root = ch:FindFirstChild("HumanoidRootPart")
+                if root then root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, 120, root.AssemblyLinearVelocity.Z) end
+                pcall(function() ZM.click() end)
+            end
+        end)
+    end
+    -- ===== meeting mode chip (glass, bottom centre) while you sit at the table
+    local function hideChip() if S.chip then pcall(function() local c = S.chip; S.chip = nil; tw(c, 0.25, { Position = UDim2.new(0.5, 0, 1, 80) }); task.delay(0.3, function() c:Destroy() end) end) end end
+    local function showChip()
+        if S.chip then return end
+        local f = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(420, 76), Position = UDim2.new(0.5, 0, 1, 80), ZIndex = 40 }, Root)
+        glass(f, 0.3, 28, false); S.chip = f
+        local dot = new("Frame", { Size = UDim2.fromOffset(10, 10), Position = UDim2.fromOffset(22, 14), BackgroundColor3 = Color3.fromRGB(255, 70, 110), BorderSizePixel = 0, ZIndex = 41 }, f); corner(dot, 5)
+        text(f, "MEETING MODE", 13, C.text, F.black, nil, UDim2.new(1, -60, 0, 18), UDim2.fromOffset(40, 8)).ZIndex = 41
+        local b1 = button(f, "OPEN CHAT", UDim2.fromOffset(120, 34), UDim2.fromOffset(16, 34), function() if ZM.openTab then ZM.openTab("Comms") end end, true); b1.ZIndex = 41
+        local b2 = button(f, "CALL CREW", UDim2.fromOffset(120, 34), UDim2.fromOffset(148, 34), function() ZM.Ship.callMeeting() end); b2.ZIndex = 41
+        local b3 = button(f, "STAND UP", UDim2.fromOffset(120, 34), UDim2.fromOffset(280, 34), function() local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid"); if h then h.Sit = false; h.Jump = true end end); b3.ZIndex = 41
+        tw(f, 0.5, { Position = UDim2.new(0.5, 0, 1, -24) }, Enum.EasingStyle.Back)
+        task.spawn(function() while f.Parent and ZM.Alive do dot.BackgroundTransparency = 0.5 - 0.5 * math.sin(os.clock() * 5); task.wait(0.05) end end)
+    end
+    local function watch(st)
+        st:GetPropertyChangedSignal("Occupant"):Connect(function()
+            local occ = st.Occupant
+            if occ and LP.Character and occ.Parent == LP.Character then showChip(); pcall(function() ZM.Ship.sitMsg() end) else
+                local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+                if not (h and h.SeatPart and h.SeatPart.Parent == model) then hideChip() end
+            end
+        end)
+    end
+    for _, st in ipairs(seatsMeet) do watch(st) end
+    function ZM.Ship.sitMsg() if not S.sitNote or os.clock() - S.sitNote > 20 then S.sitNote = os.clock(); notify("Meeting mode - open chat to talk with the crew") end end
+    -- ===== animation (table hologram, globe rings, crew counter)
+    local lastCnt = 0
+    S.anim[1] = function(t)
+        hi.Rotation = (t * 40) % 360; hg.ImageTransparency = 0.6 + 0.12 * math.sin(t * 2.4)
+        holo.CFrame = O * CF(0, 9.5 + math.sin(t * 1.5) * 0.4, 4)
+        for i, r in ipairs(rings) do r.CFrame = O * CF(0, 8, -36) * ANG(t * (0.6 + i * 0.35), t * 0.5 * i, math.pi / 2 + i * 0.5) end
+        globe.CFrame = O * CF(0, 8 + math.sin(t) * 0.3, -36)
+        if t - lastCnt > 2 then
+            lastCnt = t
+            local n = 0
+            for _, p in ipairs(Players:GetPlayers()) do
+                local rt = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+                if rt and (rt.Position - O.Position).Magnitude < 160 then n = n + 1 end
+            end
+            ct.Text = n .. (n == 1 and " CREW ABOARD" or " CREW ABOARD")
+        end
+    end
+end
 
 
 ----------------------------------------------------------------- helpers: visibility, icons
@@ -1906,7 +2105,7 @@ local function buildHub()
         glass(b, nil, d / 2, false)
         iconImage(b, iconName, UDim2.fromOffset(d * 0.42, d * 0.42), UDim2.fromOffset(d * 0.29, d * 0.29), C.text)
         local sc = new("UIScale", {}, b)
-        b.Activated:Connect(function() ZM.click(); tw(sc, 0.07, { Scale = 0.88 }); task.delay(0.08, function() tw(sc, 0.16, { Scale = 1 }, Enum.EasingStyle.Back) end); if cb then pcall(cb) end end)
+        b.Activated:Connect(function() ZM.click(); tw(sc, 0.07, { Scale = 0.88 }); task.delay(0.08, function() tw(sc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back) end); if cb then pcall(cb) end end)
         return b
     end
 
@@ -2233,6 +2432,7 @@ local function buildHub()
     local H = { card = card, row = row, grid2 = grid2, tile = tile, ftoggle = ftoggle, screen = screen, mkPanel = mkPanel, pill = pill }
     local okm, errm = pcall(ZM.ModScreens, H); if not okm then warn("[ZM HUB] modules: " .. tostring(errm)) end
     if ZM.ModScreens2 then local ok2, err2 = pcall(ZM.ModScreens2, H); if not ok2 then warn("[ZM HUB] modules2: " .. tostring(err2)) end end
+    if ZM.ModScreens3 then local ok3, err3 = pcall(ZM.ModScreens3, H); if not ok3 then warn("[ZM HUB] modules3: " .. tostring(err3)) end end
 
     ---------- NAV (floating glass pill)
     local NAV = { { "Home", "ic_home" }, { "Avatar", "ic_user" }, { "Features", "ic_sparkle" }, { "Scripts", "ic_code" }, { "Fits", "ic_shirt" }, { "Comms", "ic_rocket" }, { "Settings", "ic_gear" } }
@@ -2389,18 +2589,20 @@ local function buildHub()
 
     -- permanent right-side buttons: visible whether the hub is open or closed
     local function permBtn(label, yOff, msg)
-        local b = new("TextButton", { Text = "", AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(98, 32), Position = UDim2.new(1, -4, 0.5, yOff), BackgroundColor3 = Color3.fromRGB(16, 10, 30), BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 20 }, Root)
-        round(b); local ps = stroke(b, ACC.a, 1.4, 0.1); onTheme(function() ps.Color = ACC.a end)
+        local b = new("TextButton", { Text = "", AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(98, 32), Position = UDim2.new(1, -4, 0.5, yOff), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 20 }, Root)
+        round(b); local ps = stroke(b, Color3.new(1, 1, 1), 1.3, 0)
+        new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.45, 0.8), NumberSequenceKeypoint.new(1, 0.45) }) }, ps)
+        new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 130, 210)), ColorSequenceKeypoint.new(1, Color3.fromRGB(26, 16, 54)) }), Rotation = 90 }, b)
         local tl = new("TextLabel", { Text = label, Font = Enum.Font.Code, TextSize = 12, TextColor3 = C.text, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ZIndex = 21 }, b)
         local sc = new("UIScale", {}, b)
         b.Activated:Connect(function()
-            ZM.click(); tw(sc, 0.07, { Scale = 0.9 }); task.delay(0.08, function() tw(sc, 0.16, { Scale = 1 }, Enum.EasingStyle.Back) end)
+            ZM.click(); tw(sc, 0.07, { Scale = 0.9 }); task.delay(0.08, function() tw(sc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back) end)
             print(msg); notify("print: " .. msg)
         end)
         return b
     end
-    permBtn('print("mz")', -22, "hello")
-    permBtn('print("idk")', 18, "ik")
+    permBtn('print("mz")', 84, "hello")
+    permBtn('print("idk")', 124, "ik")
 
     function Hub.show()
         if Hub.shown then return end
@@ -3171,6 +3373,478 @@ function ZM.ModScreens2(H)
         local t = {}; for _, p in ipairs(Players:GetPlayers()) do t[#t + 1] = p.DisplayName .. " (@" .. p.Name .. ")" end
         copy(table.concat(t, "\n"))
     end)
+end
+
+----------------------------------------------------------------- PREMIUM FX: cards, world banner, touch effects, chrome glass
+ZM.FX = { chromes = {}, list = {}, items = {} }
+do
+    local FX = ZM.FX
+    local CHROME = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(176, 150, 245)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(0.8, Color3.fromRGB(160, 132, 235)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+    })
+    ZM.CHROME = CHROME
+    ZM.Settings.touchfx = ZM.Settings.touchfx ~= false
+    ZM.Settings.chrome = ZM.Settings.chrome ~= false
+    ZM.Settings.banner = ZM.Settings.banner ~= false
+    if ZM.Settings.lite then ZM.Settings.touchfx = false; ZM.Settings.chrome = false; ZM.Settings.banner = false end
+    ZM.Settings.lite = ZM.Settings.lite == true
+    function FX.setLite(v)
+        ZM.Settings.lite = v; saveSettings()
+        if v then ZM.Settings.touchfx = false; ZM.Settings.chrome = false; ZM.Settings.banner = false else ZM.Settings.touchfx = true; ZM.Settings.chrome = true; ZM.Settings.banner = true end
+        for _, c in ipairs(FX.chromes) do if c.s.Parent then c.s.Enabled = not v end end
+        if v then pcall(FX.removeBanner) else pcall(FX.placeBanner) end
+        notify(v and "Lite mode ON - heavy effects off" or "Lite mode OFF - effects back")
+    end
+    local function cap(f) if #FX.list < 400 then FX.list[#FX.list + 1] = f end end
+
+    -- animated chrome border for any rounded gui object
+    local function chrome(o, th, tr)
+        local st = new("UIStroke", { Name = "ZM_Chrome", Color = Color3.new(1, 1, 1), Thickness = th or 1.8, Transparency = tr or 0.15, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+        local g = new("UIGradient", { Color = CHROME }, st)
+        FX.chromes[#FX.chromes + 1] = { s = st, g = g, o = o, ph = math.random() * 360 }
+        return st
+    end
+    FX.chrome = chrome
+    -- soft diagonal specular band on a glass object
+    local function specular(o, r)
+        local f = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.9, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0.42, 0), ZIndex = 1, Active = false }, o)
+        new("UICorner", { CornerRadius = UDim.new(0, r or 20) }, f)
+        new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }) }, f)
+        return f
+    end
+    FX.specular = specular
+
+    ------------------------------------------------------------- touch effects (screen)
+    local fxLayer = new("Frame", { Name = "ZM_Touch", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ZIndex = 60, Active = false }, Root)
+    local live = 0
+    local function ripple(pos, big)
+        if not ZM.Settings.touchfx or live > 36 then return end
+        live = live + 1
+        local d = big and 150 or 110
+        local r = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pos.X, pos.Y), Size = UDim2.fromOffset(8, 8), BackgroundTransparency = 1, ZIndex = 61 }, fxLayer)
+        corner(r, 100); local s = stroke(r, ACC.a, 2.6, 0.05)
+        local core = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pos.X, pos.Y), Size = UDim2.fromOffset(10, 10), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 62 }, fxLayer)
+        corner(core, 100); new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), ACC.b) }, core)
+        tw(r, 0.55, { Size = UDim2.fromOffset(d, d) }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out); tw(s, 0.55, { Transparency = 1, Thickness = 0.5 })
+        tw(core, 0.35, { Size = UDim2.fromOffset(44, 44), BackgroundTransparency = 1 })
+        local r2 = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pos.X, pos.Y), Size = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ZIndex = 61 }, fxLayer)
+        corner(r2, 100); local s2 = stroke(r2, ACC.b, 1.6, 0.2)
+        task.delay(0.08, function() tw(r2, 0.6, { Size = UDim2.fromOffset(d * 1.4, d * 1.4) }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out); tw(s2, 0.6, { Transparency = 1 }) end)
+        for i = 1, big and 10 or 7 do
+            local a = (i / 7) * math.pi * 2 + math.random() * 0.6
+            local dist = math.random(30, big and 90 or 70)
+            local sp = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pos.X, pos.Y), Size = UDim2.fromOffset(math.random(3, 6), math.random(3, 6)), BackgroundColor3 = (i % 2 == 0) and ACC.a or Color3.new(1, 1, 1), BorderSizePixel = 0, Rotation = math.random(0, 90), ZIndex = 62 }, fxLayer)
+            corner(sp, 2)
+            tw(sp, 0.5 + math.random() * 0.25, { Position = UDim2.fromOffset(pos.X + math.cos(a) * dist, pos.Y + math.sin(a) * dist + 12), BackgroundTransparency = 1, Rotation = math.random(-200, 200) }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+            task.delay(0.9, function() pcall(function() sp:Destroy() end) end)
+        end
+        task.delay(1.1, function() pcall(function() r:Destroy(); core:Destroy(); r2:Destroy() end); live = live - 1 end)
+    end
+    FX.ripple = ripple
+    local lastTrail = 0
+    bind(UIS.InputBegan, function(i)
+        if not ZM.Alive then return end
+        if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then pcall(ripple, Vector2.new(i.Position.X, i.Position.Y)) end
+    end)
+    bind(UIS.InputChanged, function(i)
+        if not ZM.Settings.touchfx then return end
+        if i.UserInputType == Enum.UserInputType.Touch or (i.UserInputType == Enum.UserInputType.MouseMovement and UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)) then
+            local t = os.clock(); if t - lastTrail < 0.035 or live > 30 then return end; lastTrail = t
+            live = live + 1
+            local d = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(i.Position.X, i.Position.Y), Size = UDim2.fromOffset(14, 14), BackgroundColor3 = ACC.a, BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 61 }, fxLayer)
+            corner(d, 100)
+            tw(d, 0.45, { Size = UDim2.fromOffset(2, 2), BackgroundTransparency = 1 })
+            task.delay(0.5, function() pcall(function() d:Destroy() end); live = live - 1 end)
+        end
+    end)
+
+    ------------------------------------------------------------- reusable Gen-X style glass card (dark glass, chrome border, LIVE pill, footer)
+    local function bigCard(parent, title, tagline, order, footL, footR)
+        local c = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order or 0 }, parent)
+        glass(c, 0.32, 24, false); c:SetAttribute("zmflat", true)
+        chrome(c, 1.2, 0.35)
+        local lay = list(c, 6); pad(c, 14, 10, 14, 10)
+        local head = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 34), LayoutOrder = 0 }, c)
+        local tt = text(head, title, 22, C.text, F.black, nil, UDim2.new(0.6, 0, 0, 28), UDim2.fromOffset(0, 2)); tt.TextXAlignment = Enum.TextXAlignment.Left
+        new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), ACC.a) }, tt)
+        text(head, tagline or "", 9, C.dim, F.bold, Enum.TextXAlignment.Right, UDim2.new(0, 130, 0, 12), UDim2.new(1, -78, 0, 3))
+        local lv = new("Frame", { Size = UDim2.fromOffset(62, 22), Position = UDim2.new(1, -62, 0, 5), BackgroundColor3 = Color3.fromRGB(40, 10, 30), BackgroundTransparency = 0.2, BorderSizePixel = 0 }, head)
+        corner(lv, 11); stroke(lv, ACC.a, 1.2, 0.3)
+        local dot = new("Frame", { Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(10, 7), BackgroundColor3 = Color3.fromRGB(255, 70, 110), BorderSizePixel = 0 }, lv); corner(dot, 4)
+        text(lv, "LIVE", 10, C.text, F.black, nil, UDim2.fromOffset(34, 22), UDim2.fromOffset(24, 0))
+        cap(function(t) dot.BackgroundTransparency = 0.5 - 0.5 * math.sin(t * 5) end)
+        local line = new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, LayoutOrder = 1 }, c)
+        local lg = new("UIGradient", { Color = ColorSequence.new(ACC.a, ACC.b), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.05), NumberSequenceKeypoint.new(1, 1) }) }, line)
+        cap(function(t) lg.Offset = Vector2.new(((t * 0.5) % 2) - 1, 0) end)
+        local body = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2 }, c); list(body, 6)
+        local foot = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = 3 }, c)
+        text(foot, footL or "", 9, C.dim, F.bold, nil, UDim2.new(0.5, 0, 1, 0))
+        local fr = text(foot, footR or "", 9, C.dim, F.bold, Enum.TextXAlignment.Right, UDim2.new(0.5, 0, 1, 0), UDim2.fromScale(0.5, 0))
+        return c, body, fr
+    end
+
+    local function infoRow(parent, label, order)
+        local r = new("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, LayoutOrder = order }, parent)
+        corner(r, 12); stroke(r, Color3.new(1, 1, 1), 1, 0.85)
+        local bar = new("Frame", { Size = UDim2.fromOffset(3, 18), Position = UDim2.fromOffset(9, 9), BackgroundColor3 = ACC.a, BorderSizePixel = 0 }, r); corner(bar, 2)
+        onTheme(function() bar.BackgroundColor3 = ACC.a end)
+        local tl = text(r, label, 13, C.text, F.bold, nil, UDim2.new(1, -30, 1, 0), UDim2.fromOffset(22, 0))
+        return r, tl
+    end
+
+    ------------------------------------------------------------- hub screens: Welcome card + Leaderboard card + effects settings
+    function ZM.ModScreens3(H)
+        local Hub = ZM.Hub
+        local home = Hub.screens.Home
+        -- WELCOME
+        local wc, wb, wfr = bigCard(home.lsf, "WELCOME", "PREMIUM ACCESS", -10, "ZM HUB PREMIUM", "")
+        local hr = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30) }, wb)
+        hr.LayoutOrder = 0
+        local hl = text(hr, "Hello,  ", 15, C.dim, F.med, nil, UDim2.new(1, 0, 1, 0)); hl.RichText = true
+        hl.Text = 'Hello,  <font color="rgb(255,255,255)"><b>' .. tostring(LP.DisplayName) .. '</b></font>'
+        local r1, l1 = infoRow(wb, "Status: Online", 1)
+        infoRow(wb, "Version: " .. CFG.Version, 2)
+        infoRow(wb, "Updated: Dec 18, 2026", 3)
+        local dr = new("Frame", { Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, LayoutOrder = 4 }, wb)
+        corner(dr, 14); stroke(dr, ACC.a, 1.2, 0.5)
+        text(dr, "JOIN DISCORD", 13, C.text, F.black, nil, UDim2.new(1, -110, 0, 18), UDim2.fromOffset(14, 9))
+        text(dr, CFG.Discord, 9, C.dim, F.med, nil, UDim2.new(1, -110, 0, 14), UDim2.fromOffset(14, 31))
+        local cb = new("TextButton", { Text = "COPY", Font = F.black, TextSize = 13, TextColor3 = C.bg0, AutoButtonColor = false, Size = UDim2.fromOffset(78, 32), Position = UDim2.new(1, -90, 0, 12), BorderSizePixel = 0 }, dr)
+        corner(cb, 16); accentFill(cb)
+        local csc = new("UIScale", {}, cb)
+        cb.Activated:Connect(function() ZM.click(); tw(csc, 0.07, { Scale = 0.9 }); task.delay(0.08, function() tw(csc, 0.2, { Scale = 1 }, Enum.EasingStyle.Back) end); copy(CFG.Discord); cb.Text = "COPIED"; task.delay(1.2, function() cb.Text = "COPY" end) end)
+        cap(function(t) if wfr.Parent then wfr.Text = os.date("%b %d, %Y   %I:%M:%S %p") end end)
+        -- LEADERBOARD
+        local lc, lb, lfr = bigCard(home.rsf, "LEADERBOARD", "CLIMB THE BOARD!", -10, "LEADERBOARD", "Next update 1:00")
+        local nextAt = os.clock() + 60
+        local function render()
+            for _, c in ipairs(lb:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
+            local ents, now = { { n = LP.DisplayName, u = LP.Name, us = ZM.Settings.usage or 0, me = true, id = LP.UserId } }, os.time()
+            for u, t in pairs(Chat.crew) do if u ~= LP.Name and now - t < 900 then
+                local pl = Players:FindFirstChild(u)
+                ents[#ents + 1] = { n = Chat.disp[u] or u, u = u, us = Chat.use[u] or 0, id = pl and pl.UserId }
+            end end
+            table.sort(ents, function(a, b) return a.us > b.us end)
+            for i = 1, math.min(#ents, 8) do
+                local e = ents[i]
+                local r = new("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = e.me and 0.35 or 0.55, BorderSizePixel = 0, LayoutOrder = i }, lb)
+                corner(r, 12)
+                if e.me then local s = stroke(r, ACC.a, 1.6, 0.05); onTheme(function() s.Color = ACC.a end) end
+                local av = new("ImageLabel", { BackgroundColor3 = C.bg0, Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(8, 5), BorderSizePixel = 0 }, r); corner(av, 13); stroke(av, ACC.a, 1.4, 0.2)
+                if e.id and headshot then pcall(headshot, e.id, av) end
+                text(r, "#" .. i, 12, i == 1 and ACC.a or C.dim, F.black, nil, UDim2.fromOffset(30, 36), UDim2.fromOffset(40, 0))
+                local nm = (e.n or "?") .. ((OWNERSET[tostring(e.u):lower()]) and "  [OWNER]" or "")
+                text(r, nm, 12, e.me and C.ice or C.text, F.bold, nil, UDim2.new(1, -170, 1, 0), UDim2.fromOffset(72, 0))
+                text(r, math.floor(e.us / 3600) .. "h " .. math.floor(e.us % 3600 / 60) .. "m", 11, C.dim, F.bold, Enum.TextXAlignment.Right, UDim2.fromOffset(80, 36), UDim2.new(1, -90, 0, 0))
+            end
+        end
+        pcall(render)
+        cap(function(t)
+            local left = math.max(0, math.floor(nextAt - os.clock()))
+            if lfr.Parent then lfr.Text = "Next update " .. math.floor(left / 60) .. ":" .. string.format("%02d", left % 60) end
+            if left <= 0 then nextAt = os.clock() + 60; if Hub.shown and Hub.cur == "Home" then pcall(render) end end
+        end)
+
+        -- ===== SEARCH + FAVORITES + QUICK MODES (Home)
+        ZM.Settings.favs = ZM.Settings.favs or {}
+        local function pretty(k) return (k:gsub("(%l)(%u)", "%1 %2"):gsub("^%l", string.upper)) end
+        local favC, favBody = bigCard(home.rsf, "FAVORITES", "PINNED FEATURES", -11, "TAP \u{2605} IN SEARCH TO PIN", "")
+        local function renderFavs()
+            for _, c in ipairs(favBody:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
+            favBody:SetAttribute("zmflat", true)
+            local n = 0
+            for k, on in pairs(ZM.Settings.favs) do
+                if on and type(ZM.F[k]) == "boolean" then n = n + 1; H.ftoggle(favBody, k, pretty(k), "Pinned") end
+            end
+            if n == 0 then text(favBody, "Nothing pinned yet. Search a feature and tap the star.", 11, C.dim, F.med, nil, UDim2.new(1, 0, 0, 16)) end
+        end
+        renderFavs()
+        local sc, sbody = bigCard(home.rsf, "SEARCH", "FEATURES & PAGES", -12, "", "")
+        local sbox = input(sbody, "Search features, pages ...", UDim2.new(1, 0, 0, 40)); sbox.LayoutOrder = 0
+        corner(sbox, 20)
+        local sres = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1 }, sbody); list(sres, 4)
+        local function renderSearch()
+            for _, c in ipairs(sres:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
+            local q = (sbox.Text or ""):lower(); local n = 0
+            local function add(label, hint, onTap, star)
+                if n >= 7 then return end; n = n + 1
+                local r = new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, LayoutOrder = n }, sres)
+                corner(r, 12); stroke(r, Color3.new(1, 1, 1), 1, 0.85)
+                text(r, label, 12, C.text, F.bold, nil, UDim2.new(1, -90, 1, 0), UDim2.fromOffset(12, 0))
+                text(r, hint, 9, C.dim, F.bold, Enum.TextXAlignment.Right, UDim2.fromOffset(70, 34), UDim2.new(1, star and -76 or -12 - 70 + 70, 0, 0))
+                r.Activated:Connect(function() ZM.click(); onTap() end)
+                if star then
+                    local sb = new("TextButton", { Text = "\u{2605}", Font = F.black, TextSize = 18, TextColor3 = ZM.Settings.favs[star] and ACC.a or C.dim, BackgroundTransparency = 1, Size = UDim2.fromOffset(30, 34), Position = UDim2.new(1, -32, 0, 0) }, r)
+                    sb.Activated:Connect(function() ZM.click(); ZM.Settings.favs[star] = not ZM.Settings.favs[star] or nil; saveSettings(); sb.TextColor3 = ZM.Settings.favs[star] and ACC.a or C.dim; renderFavs() end)
+                end
+            end
+            for name in pairs(Hub.screens) do
+                if q == "" or name:lower():find(q, 1, true) then add(name, "PAGE", function() ZM.openTab(name) end) end
+            end
+            for k, v in pairs(ZM.F) do
+                if type(v) == "boolean" and (q == "" or k:lower():find(q, 1, true) or pretty(k):lower():find(q, 1, true)) then
+                    add(pretty(k), ZM.F[k] and "ON" or "OFF", function() setFlag(k, not ZM.F[k], nil); if ZM.togs[k] then for _, fn in ipairs(ZM.togs[k]) do pcall(fn, ZM.F[k]) end end; renderSearch() end, k)
+                end
+            end
+            if n == 0 then text(sres, "No match.", 11, C.dim, F.med, nil, UDim2.new(1, 0, 0, 16)) end
+        end
+        sbox:GetPropertyChangedSignal("Text"):Connect(renderSearch)
+        renderSearch()
+        -- quick modes
+        local mc, mbody = bigCard(home.lsf, "QUICK MODES", "ONE TAP PRESETS", -9, "", "")
+        local mg = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 90) }, mbody)
+        new("UIGridLayout", { CellSize = UDim2.new(0.5, -4, 0, 40), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }, mg)
+        button(mg, "MEETING", UDim2.new(), nil, function() ZM.Ship.callMeeting(); if ZM.openTab then ZM.openTab("Comms") end end, true)
+        button(mg, "GROUND", UDim2.new(), nil, function() ZM.Ship.leave() end)
+        button(mg, "LITE MODE", UDim2.new(), nil, function() FX.setLite(not ZM.Settings.lite) end)
+        button(mg, "CHAT", UDim2.new(), nil, function() ZM.openTab("Comms") end)
+        -- glass polish: chrome borders on every hub panel + top/nav pills
+        for _, s in pairs(Hub.screens) do
+            for _, p in ipairs({ s.left, s.right }) do
+                if p and not p:FindFirstChild("ZM_Chrome") then chrome(p, 1.4, 0.4) end
+            end
+        end
+        for _, c in ipairs({ Hub.topC, Hub.navC }) do
+            if c then for _, f in ipairs(c:GetChildren()) do
+                if f:IsA("Frame") and f:FindFirstChildOfClass("UICorner") and not f:FindFirstChild("ZM_Chrome") then chrome(f, 1.1, 0.5) end
+            end end
+        end
+        -- settings card
+        local set = Hub.screens.Settings
+        local ec = H.card(set.lsf, "Effects", "\u{2728}")
+        toggle(ec, "Touch effects", "Ripple, sparks and trail where you tap", ZM.Settings.touchfx, function(v) ZM.Settings.touchfx = v; saveSettings() end)
+        toggle(ec, "Chrome borders", "Animated glass borders on the hub", ZM.Settings.chrome, function(v) ZM.Settings.chrome = v; saveSettings(); for _, c in ipairs(FX.chromes) do if c.s.Parent then c.s.Enabled = v end end end)
+        toggle(ec, "Lite mode", "Turns heavy effects off for weak phones", ZM.Settings.lite, function(v) if v ~= ZM.Settings.lite then FX.setLite(v) end end)
+        toggle(ec, "World banner", "Glass banner at spawn (only ZM HUB users see it)", ZM.Settings.banner, function(v) ZM.Settings.banner = v; saveSettings(); if v then pcall(FX.placeBanner) else pcall(FX.removeBanner) end end)
+        local g = H.grid2(ec, 40, 2)
+        button(g, "BANNER HERE", UDim2.new(), nil, function() ZM.Settings.banner = true; FX.placeBanner(true) end, true)
+        button(g, "BANNER SPAWN", UDim2.new(), nil, function() ZM.Settings.banner = true; FX.placeBanner(false) end)
+        -- member title info
+        local tc = H.card(set.rsf, "Member title", "\u{1F451}")
+        text(tc, "Everyone running ZM HUB gets a glass ZM MEMBER tag over their head. Owners and admins keep the dragon wing tags. Only ZM HUB users see them.", 10, C.dim, F.med, nil, UDim2.new(1, 0, 0, 44)).TextWrapped = true
+        button(tc, "PREVIEW MEMBER TAG", UDim2.new(1, 0, 0, 38), nil, function() if LP.Character then ZM.Titles.clear(LP); task.spawn(function() pcall(function() ZM.Titles.scan() end) end) end end)
+        if ZM.Settings.banner then task.delay(2.5, function() pcall(FX.placeBanner) end) end
+    end
+
+    ------------------------------------------------------------- WORLD BANNER (glass card in the world at the spawn)
+    local bannerModel
+    local function findSpawnCF()
+        local best, bd
+        local rp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+        local from = rp and rp.Position or Vector3.new()
+        for _, o in ipairs(workspace:GetDescendants()) do
+            if o:IsA("SpawnLocation") then
+                local d = (o.Position - from).Magnitude
+                if not bd or d < bd then best, bd = o, d end
+            end
+        end
+        if best then return best.CFrame * CFrame.new(0, 10, 0), true end
+    end
+    function FX.removeBanner()
+        if bannerModel then pcall(function() bannerModel:Destroy() end); bannerModel = nil end
+        FX.bannerPart = nil
+    end
+    local bGuis = {}
+    local extra
+    function FX.placeBanner(here)
+        FX.removeBanner()
+        local rp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+        local cf
+        if here == true or not select(2, findSpawnCF()) then
+            if not rp then return end
+            local p = rp.Position + rp.CFrame.LookVector * 16
+            cf = CFrame.lookAt(p + Vector3.new(0, 5, 0), rp.Position + Vector3.new(0, 5, 0))
+        else
+            local c = findSpawnCF()
+            local from = rp and rp.Position or c.Position
+            cf = CFrame.lookAt(c.Position, Vector3.new(from.X, c.Position.Y, from.Z))
+        end
+        cf = cf * CFrame.Angles(0, math.pi, 0)       -- SurfaceGui on the Front face is mirrored otherwise
+        bannerModel = Instance.new("Model"); bannerModel.Name = "ZM_Banner"
+        local part = Instance.new("Part")
+        part.Name = "Glass"; part.Anchored = true; part.CanCollide = false; part.CanQuery = true; part.CanTouch = false
+        part.Size = Vector3.new(15, 5.4, 0.3); part.CFrame = cf
+        part.Material = Enum.Material.Glass; part.Color = Color3.fromRGB(32, 14, 70); part.Transparency = 0.45; part.CastShadow = false
+        part.Parent = bannerModel
+        local glow = Instance.new("PointLight"); glow.Color = Color3.fromRGB(180, 90, 255); glow.Range = 22; glow.Brightness = 1.4; glow.Parent = part
+        local function neonPart(size, off, col, shape)
+            local p = Instance.new("Part"); p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.CastShadow = false
+            p.Size = size; p.Material = Enum.Material.Neon; p.Color = col; p.CFrame = cf * off; if shape then p.Shape = shape end; p.Parent = bannerModel; return p
+        end
+        local pl, pr = neonPart(Vector3.new(0.22, 6.4, 0.22), CFrame.new(-7.9, 0, 0), Color3.fromRGB(190, 120, 255)), neonPart(Vector3.new(0.22, 6.4, 0.22), CFrame.new(7.9, 0, 0), Color3.fromRGB(190, 120, 255))
+        local capA, capB = neonPart(Vector3.new(0.7, 0.18, 0.7), CFrame.new(-7.9, 3.3, 0), Color3.fromRGB(255, 140, 235)), neonPart(Vector3.new(0.7, 0.18, 0.7), CFrame.new(7.9, 3.3, 0), Color3.fromRGB(255, 140, 235))
+        local capC, capD = neonPart(Vector3.new(0.7, 0.18, 0.7), CFrame.new(-7.9, -3.3, 0), Color3.fromRGB(255, 140, 235)), neonPart(Vector3.new(0.7, 0.18, 0.7), CFrame.new(7.9, -3.3, 0), Color3.fromRGB(255, 140, 235))
+        local proj = neonPart(Vector3.new(0.15, 9, 9), CFrame.new(0, -4.2, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(150, 110, 255), Enum.PartType.Cylinder); proj.Transparency = 0.35
+        local proj2 = neonPart(Vector3.new(0.12, 6, 6), CFrame.new(0, -4.2, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(255, 140, 235), Enum.PartType.Cylinder); proj2.Transparency = 0.5
+        local beamEm = Instance.new("ParticleEmitter"); beamEm.Texture = "rbxasset://textures/particles/sparkles_main.dds"; beamEm.Rate = 8; beamEm.Lifetime = NumberRange.new(1.5, 2.6); beamEm.Speed = NumberRange.new(1, 3)
+        beamEm.EmissionDirection = Enum.NormalId.Top; beamEm.SpreadAngle = Vector2.new(25, 25); beamEm.LightEmission = 1; beamEm.Color = ColorSequence.new(Color3.fromRGB(255, 200, 250), Color3.fromRGB(140, 100, 255))
+        beamEm.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0) }); beamEm.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }); beamEm.Parent = proj
+        local sgui = new("SurfaceGui", { Name = "ZM_BannerGui", Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 60, LightInfluence = 0, AlwaysOnTop = false, Adornee = part, Active = true, ClipsDescendants = true, MaxDistance = 220 }, part)
+        local W, Hh = 900, 324
+        local card = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.12, Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, ClipsDescendants = true }, sgui)
+        corner(card, 44)
+        new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 130, 210)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(86, 66, 150)), ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 12, 44)) }), Rotation = 90 }, card)
+        local st = new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 3.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, card)
+        local sg = new("UIGradient", { Color = CHROME }, st)
+        local band = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Size = UDim2.new(0.5, 0, 2, 0), Position = UDim2.fromScale(-0.6, -0.5), Rotation = 20, BackgroundTransparency = 0.88, ZIndex = 8 }, card)
+        local spec = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Size = UDim2.new(1, 0, 0.4, 0), BackgroundTransparency = 0.9, ZIndex = 1 }, card)
+        new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }) }, spec)
+        -- emblem (outline art, translucent)
+        local em = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(250, 250), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(150, Hh / 2), ImageColor3 = Color3.fromRGB(240, 220, 255), ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, card)
+        task.spawn(function() local u = Assets.decode("emblem_line"); if u and em.Parent then em.Image = u end end)
+        local emg = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(380, 380), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(150, Hh / 2), ImageColor3 = Color3.fromRGB(180, 90, 255), ImageTransparency = 0.6, ZIndex = 2 }, card)
+        task.spawn(function() local u = Assets.decode("glow_white"); if u and emg.Parent then emg.Image = u end end)
+        local function lab(str, sz, col, font, x, y, w, h, xa)
+            local l = new("TextLabel", { Text = str, TextSize = sz, TextColor3 = col, Font = font, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), TextXAlignment = xa or Enum.TextXAlignment.Left, ZIndex = 5, TextScaled = false }, card)
+            return l
+        end
+        local t1 = lab("ZM HUB", 92, Color3.new(1, 1, 1), F.black, 300, 22, 560, 100)
+        new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(214, 160, 255)), Rotation = 90 }, t1)
+        lab("ZERO MERCY  \u{2022}  PREMIUM ACCESS", 30, Color3.fromRGB(255, 130, 230), F.bold, 304, 122, 560, 40)
+        local pill = new("Frame", { Position = UDim2.fromOffset(796, 26), Size = UDim2.fromOffset(86, 34), BackgroundColor3 = Color3.fromRGB(50, 10, 40), BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 5 }, card); corner(pill, 17)
+        new("UIStroke", { Color = Color3.fromRGB(255, 110, 200), Thickness = 2 }, pill)
+        local dot = new("Frame", { Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(14, 11), BackgroundColor3 = Color3.fromRGB(255, 70, 110), BorderSizePixel = 0, ZIndex = 6 }, pill); corner(dot, 6)
+        new("TextLabel", { Text = "LIVE", Font = F.black, TextSize = 18, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Position = UDim2.fromOffset(32, 0), Size = UDim2.fromOffset(50, 34), ZIndex = 6 }, pill)
+        local dr = new("Frame", { Position = UDim2.fromOffset(300, 196), Size = UDim2.fromOffset(580, 84), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 5 }, card); corner(dr, 24)
+        new("UIStroke", { Color = Color3.fromRGB(190, 110, 255), Thickness = 2, Transparency = 0.3 }, dr)
+        local function lab2(str, sz, col, font, x, y, w, h) return new("TextLabel", { Text = str, TextSize = sz, TextColor3 = col, Font = font, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6 }, dr) end
+        lab2("JOIN DISCORD", 28, Color3.new(1, 1, 1), F.black, 22, 8, 360, 36)
+        lab2(CFG.Discord, 20, Color3.fromRGB(200, 170, 255), F.med, 22, 44, 380, 28)
+        local cpy = new("TextLabel", { Text = "TAP TO COPY", Font = F.black, TextSize = 20, TextColor3 = Color3.fromRGB(20, 8, 40), BackgroundColor3 = Color3.fromRGB(255, 130, 230), Position = UDim2.fromOffset(392, 18), Size = UDim2.fromOffset(170, 48), ZIndex = 6, BorderSizePixel = 0 }, dr); corner(cpy, 24)
+        new("TextLabel", { Text = "TAP THE BANNER", Font = F.bold, TextSize = 18, TextColor3 = Color3.fromRGB(200, 180, 240), BackgroundTransparency = 1, Position = UDim2.fromOffset(300, 160), Size = UDim2.fromOffset(300, 28), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5, TextTransparency = 0.25 }, card)
+        -- futuristic HUD layer: grid, corner brackets, scan line, glitch title, readouts
+        local grid = {}
+        for i = 1, 13 do
+            local v = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, BorderSizePixel = 0, Size = UDim2.new(0, 1, 1, 0), Position = UDim2.fromOffset(i * 64, 0), ZIndex = 2 }, card); grid[#grid + 1] = v
+        end
+        for i = 1, 4 do
+            local h = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, i * 62), ZIndex = 2 }, card)
+        end
+        local function bracket(x, y, fx, fy)
+            local c = Color3.fromRGB(255, 160, 240)
+            new("Frame", { BackgroundColor3 = c, BorderSizePixel = 0, Size = UDim2.fromOffset(46, 4), AnchorPoint = Vector2.new(fx, fy), Position = UDim2.new(fx, x, fy, y), ZIndex = 9 }, card)
+            new("Frame", { BackgroundColor3 = c, BorderSizePixel = 0, Size = UDim2.fromOffset(4, 46), AnchorPoint = Vector2.new(fx, fy), Position = UDim2.new(fx, x, fy, y), ZIndex = 9 }, card)
+        end
+        bracket(16, 16, 0, 0); bracket(-16, 16, 1, 0); bracket(16, -16, 0, 1); bracket(-16, -16, 1, 1)
+        local scan = new("Frame", { BackgroundColor3 = Color3.fromRGB(255, 180, 245), BackgroundTransparency = 0.7, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 3), ZIndex = 7 }, card)
+        new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, scan)
+        local ring = new("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(300, 300), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(150, Hh / 2), ImageColor3 = Color3.fromRGB(255, 150, 240), ImageTransparency = 0.45, ZIndex = 2 }, card)
+        task.spawn(function() local u = Assets.decode("rune_ring"); if u and ring.Parent then ring.Image = u end end)
+        local gC = lab("ZM HUB", 92, Color3.fromRGB(80, 235, 255), F.black, 300, 22, 560, 100); gC.TextTransparency = 0.45; gC.ZIndex = 4
+        local gM = lab("ZM HUB", 92, Color3.fromRGB(255, 70, 190), F.black, 300, 22, 560, 100); gM.TextTransparency = 0.45; gM.ZIndex = 4
+        local ro = lab("", 15, Color3.fromRGB(190, 160, 255), Enum.Font.Code, 300, 288, 580, 22); ro.ZIndex = 6
+        local bars = {}
+        for i = 1, 3 do
+            local bg = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.85, BorderSizePixel = 0, Size = UDim2.fromOffset(120, 6), Position = UDim2.fromOffset(700 + 0, 76 + i * 14), ZIndex = 6 }, card); corner(bg, 3)
+            local fl = new("Frame", { BackgroundColor3 = (i == 2) and Color3.fromRGB(80, 235, 255) or Color3.fromRGB(255, 140, 235), BorderSizePixel = 0, Size = UDim2.fromScale(0.5, 1), ZIndex = 7 }, bg); corner(fl, 3)
+            bars[i] = { f = fl, ph = i * 1.7 }
+        end
+        local glitchT, nextG = 0, 1.5
+        local topT, topN, topU
+        extra = function(t)
+            scan.Position = UDim2.new(0, 0, ((t * 0.28) % 1.2) - 0.1, 0)
+            ring.Rotation = -(t * 22) % 360
+            if t > nextG then glitchT = t + 0.16; nextG = t + 1.2 + math.random() * 2.6 end
+            if t < glitchT then
+                gC.Position = UDim2.fromOffset(300 - math.random(3, 9), 22 + math.random(-2, 2)); gM.Position = UDim2.fromOffset(300 + math.random(3, 9), 22 + math.random(-2, 2))
+                gC.TextTransparency, gM.TextTransparency = 0.25, 0.25
+            else gC.Position = UDim2.fromOffset(300 - 2, 22); gM.Position = UDim2.fromOffset(300 + 2, 22); gC.TextTransparency, gM.TextTransparency = 0.7, 0.7 end
+            for _, b in ipairs(bars) do b.f.Size = UDim2.fromScale(0.35 + 0.6 * (math.sin(t * 1.3 + b.ph) * 0.5 + 0.5), 1) end
+            local n = #Players:GetPlayers()
+            if t - (topT or -99) > 5 then
+                topT = t; topN, topU = LP.DisplayName, ZM.Settings.usage or 0
+                for u, ts in pairs(Chat.crew) do if os.time() - ts < 900 and (Chat.use[u] or 0) > topU then topU = Chat.use[u] or 0; topN = Chat.disp[u] or u end end
+            end
+            ro.Text = string.format("SYS.ONLINE // USERS %02d // TOP %s %dh // 0x%04X", n, tostring(topN):sub(1, 12), math.floor((topU or 0) / 3600), math.floor(t * 977) % 65535)
+        end
+        -- floating motes
+        local motes = {}
+        for i = 1, 14 do
+            local m = new("Frame", { BackgroundColor3 = (i % 2 == 0) and Color3.fromRGB(255, 160, 240) or Color3.new(1, 1, 1), Size = UDim2.fromOffset(math.random(4, 8), math.random(4, 8)), BorderSizePixel = 0, ZIndex = 4, BackgroundTransparency = 0.3 }, card); corner(m, 4)
+            motes[i] = { f = m, x = math.random(0, W), s = math.random(20, 60) / 100, p = math.random() }
+        end
+        -- touch feedback: ripple on the banner + sparkles from a particle burst + copy discord
+        local rippleN = 0
+        local function bannerRipple(px, py)
+            if rippleN > 5 then return end; rippleN = rippleN + 1
+            local r = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px, py), Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, ZIndex = 9 }, card); corner(r, 300)
+            local s = new("UIStroke", { Color = Color3.fromRGB(255, 190, 250), Thickness = 8, Transparency = 0.05 }, r)
+            local f = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px, py), Size = UDim2.fromOffset(20, 20), BackgroundColor3 = Color3.fromRGB(255, 160, 240), BackgroundTransparency = 0.5, BorderSizePixel = 0, ZIndex = 8 }, card); corner(f, 300)
+            tw(r, 0.8, { Size = UDim2.fromOffset(620, 620) }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out); tw(s, 0.8, { Transparency = 1 })
+            tw(f, 0.6, { Size = UDim2.fromOffset(420, 420), BackgroundTransparency = 1 }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+            task.delay(0.9, function() pcall(function() r:Destroy(); f:Destroy() end); rippleN = rippleN - 1 end)
+        end
+        local emit = Instance.new("ParticleEmitter")
+        emit.Texture = "rbxasset://textures/particles/sparkles_main.dds"; emit.Rate = 0; emit.Lifetime = NumberRange.new(0.8, 1.6); emit.Speed = NumberRange.new(6, 16); emit.SpreadAngle = Vector2.new(180, 180)
+        emit.LightEmission = 1; emit.Color = ColorSequence.new(Color3.fromRGB(255, 190, 250), Color3.fromRGB(150, 90, 255)); emit.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) })
+        emit.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }); emit.Parent = part
+        local pop = 0
+        local function tapped(px, py)
+            ZM.click(); bannerRipple(px or W / 2, py or Hh / 2)
+            pcall(function() emit:Emit(26) end)
+            local tgt = part.CFrame
+            task.spawn(function() part.Size = Vector3.new(15.6, 5.62, 0.3); task.wait(0.07); part.Size = Vector3.new(15, 5.4, 0.3) end)
+            local now = os.clock()
+            if now - pop > 1 then pop = now; copy(CFG.Discord); cpy.Text = "COPIED!"; task.delay(1.4, function() cpy.Text = "TAP TO COPY" end) end
+        end
+        pcall(function()
+            local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ZIndex = 20, AutoButtonColor = false }, card)
+            hit.InputBegan:Connect(function(i)
+                if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+                    local ap, as = card.AbsolutePosition, card.AbsoluteSize
+                    tapped((i.Position.X - ap.X) / math.max(as.X, 1) * W, (i.Position.Y - ap.Y) / math.max(as.Y, 1) * Hh)
+                end
+            end)
+        end)
+        -- guis inside workspace parts are not clickable for most executors: also mirror the gui into PlayerGui and use a ClickDetector as backup
+        pcall(function() sgui.Parent = LP:FindFirstChildOfClass("PlayerGui") or part end)
+        local cd = Instance.new("ClickDetector"); cd.MaxActivationDistance = 60; cd.Parent = part
+        cd.MouseClick:Connect(function() tapped() end)
+        bannerModel.Parent = workspace
+        FX.bannerPart = part
+        bGuis[1] = sgui
+        -- animation
+        local base = part.CFrame
+        FX.bannerAnim = function(t)
+            if not part.Parent then return end
+            local rp2 = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+            if rp2 and (rp2.Position - base.Position).Magnitude > 240 then return end
+            sg.Rotation = t * 30 % 360
+            em.Rotation = t * 18 % 360; emg.ImageTransparency = 0.6 + 0.12 * math.sin(t * 2)
+            band.Position = UDim2.fromScale(-0.6 + ((t * 0.35) % 2.4), -0.5)
+            dot.BackgroundTransparency = 0.5 - 0.5 * math.sin(t * 5)
+            for _, m in ipairs(motes) do
+                m.p = (m.p + 0.004 * m.s) % 1
+                m.f.Position = UDim2.fromOffset((m.x + math.sin(t + m.x) * 14) % W, Hh - m.p * (Hh + 20))
+                m.f.BackgroundTransparency = 0.2 + m.p * 0.8
+            end
+            if extra then extra(t) end
+            local bob = math.sin(t * 1.3) * 0.18
+            part.CFrame = base * CFrame.new(0, bob, 0) * CFrame.Angles(0, math.sin(t * 0.5) * 0.035, 0)
+            proj.CFrame = base * CFrame.new(0, -4.2, 0) * CFrame.Angles(0, t * 0.8, math.pi / 2); proj2.CFrame = base * CFrame.new(0, -4.2, 0) * CFrame.Angles(0, -t * 1.3, math.pi / 2)
+            local pk = 0.1 + 0.25 * (math.sin(t * 3) * 0.5 + 0.5); pl.Transparency, pr.Transparency = pk, pk
+        end
+    end
+    function FX.destroy()
+        FX.removeBanner()
+        pcall(function() if bGuis[1] then bGuis[1]:Destroy() end end)
+        pcall(function() fxLayer:Destroy() end)
+    end
+
+    -- main loop: chrome gradient rotation, live card clocks, banner animation
+    bind(RunService.RenderStepped, function()
+        local t = os.clock()
+        for _, c in ipairs(FX.chromes) do
+            if c.o.Parent and ZM.Settings.chrome then
+                if c.o.Visible ~= false then c.g.Rotation = (t * 55 + c.ph) % 360 end
+            end
+        end
+        if FX.bannerAnim then pcall(FX.bannerAnim, t) end
+    end)
+    local acc = 0
+    spawn(function() while ZM.Alive do task.wait(0.5); if ZM.Hub and ZM.Hub.shown then for _, f in ipairs(FX.list) do pcall(f, os.clock()) end end end end)
 end
 
 ZM.AssetData = {
@@ -72800,6 +73474,690 @@ Q3MHQO7P7gXCZvrtzVmXWJhxuTGuIeWO5AYDXSai8+pzObW3+N4B9AVBmCEv9hMAjv8f+FDAr0d+
 GaMAAAAASUVORK5CYII=
 ]=] }
 
+ZM.AssetData.emblem_line = { ext = "png", data = [=[
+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
+SUVORK5CYII=
+]=] }
+
 
 ----------------------------------------------------------------- unload + boot
 env.ZMHUB_UNLOAD = function()
@@ -72808,6 +74166,7 @@ env.ZMHUB_UNLOAD = function()
     for p in pairs(ZM.Titles.tags) do clearTag(p) end
     for p in pairs(ZM.Titles.bioTags or {}) do pcall(ZM.Titles.clearBio, p) end
     if ZM.Ship.model then pcall(function() ZM.Ship.model:Destroy() end) end
+    if ZM.FX and ZM.FX.destroy then pcall(ZM.FX.destroy) end
     if flyBV then pcall(function() flyBV:Destroy() end) end
     pcall(setFullbright, false); pcall(setFps, false)
     pcall(function() StarterGui:SetCore("TopbarEnabled", true) end)
